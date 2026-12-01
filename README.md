@@ -125,14 +125,15 @@ If your organism lacks pre-existing functional annotations, use the bottom **CHO
 If you modify `chomp-owl.cpp`, recompile it using the [Emscripten SDK (`emsdk`)](https://emscripten.org):
 
 ```bash
-emcc chomp-owl.cpp -O3 -std=c++17 \
+emcc chomp-owl.cpp -o chomp-owl.js \
+  -O3 \
   -s WASM=1 \
   -s ALLOW_MEMORY_GROWTH=1 \
-  -s INITIAL_MEMORY=67108864 \
+  -s INITIAL_MEMORY=3221225472 \
   -s MAXIMUM_MEMORY=4294967296 \
-  -s EXPORTED_FUNCTIONS='["_malloc", "_free", "_wasm_load_index_stream", "_wasm_load_fasta_stream", "_wasm_reset_quant_counters", "_run_chomvc_wasm_chunk", "_wasm_get_final_counts_tsv", "_wasm_prepare_index_export", "_wasm_pump_index_chunk", "_wasm_get_final_vcf", "_wasm_prepare_protein_export", "_wasm_pump_protein_chunk", "_wasm_flush_protein_stream"]' \
-  -s EXPORTED_RUNTIME_METHODS='["UTF8ToString", "HEAPU8", "HEAP32"]' \
-  -o chomp-owl.js
+  -s "EXPORTED_RUNTIME_METHODS=['UTF8ToString','stringToUTF8','ccall','cwrap','HEAPU8','HEAP32']" \
+  -s "EXPORTED_FUNCTIONS=['_wasm_load_index_stream','_wasm_load_fasta_stream','_wasm_reset_quant_counters','_run_chomvc_wasm_chunk','_wasm_get_final_counts_tsv','_wasm_prepare_index_export','_wasm_pump_index_chunk','_wasm_get_final_vcf','_wasm_prepare_protein_export','_wasm_pump_protein_chunk','_wasm_flush_protein_stream','_malloc','_free']" \
+  --js-library library.js
 ```
 
 ---
