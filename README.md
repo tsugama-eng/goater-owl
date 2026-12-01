@@ -1,4 +1,4 @@
-# 🦉 GOATER-OWL
+# GOATER-OWL
 **GO and Any Term Enrichment Analysis Resource On the Web - Lite**
 
 ![WebAssembly](https://img.shields.io/badge/WebAssembly-Powered-654FF0)
