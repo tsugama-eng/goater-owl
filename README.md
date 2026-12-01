@@ -1,5 +1,9 @@
 # GOATER-OWL
-**GO and Any Term Enrichment Analysis Resource On the Web - Lite**
+**GO and Any Term Enrichment Analysis Resource On the Web (Lite)**
+
+<p align="center">
+  <img src="goater-owl.png" alt="GOATER-OWL Logo" width="150">
+</p>
 
 ![WebAssembly](https://img.shields.io/badge/WebAssembly-Powered-654FF0)
 ![Client-Side](https://img.shields.io/badge/Execution-Client--Side-brightgreen)
