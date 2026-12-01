@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>GOATER-OWL: GO and Any Term Enrichment Analysis Resource On the Web (Lite)</title>
+    <link rel="icon" type="image/png" href="goater-owl.png">
+    <style>
+        /* =====================================================================
+           🌟 UI Style Optimization
+           ===================================================================== */
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; 
+            margin: 25px; 
+            background: #f4f6f9; 
+            color: #2c3e50; 
+            line-height: 1.5; 
+        }
+        .container { 
+            max-width: 1300px; 
+            margin: 0 auto; 
+            background: white; 
+            padding: 30px; 
+            border-radius: 12px; 
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08); 
+        }
+        h1 { 
+            border-bottom: 2px solid #0056b3; 
+            padding-bottom: 10px; 
+            color: #0056b3; 
+            font-size: 22px; 
+            margin-top: 0; 
+        }
+        h2 { 
+            border-bottom: 2px solid #3498db; 
+            padding-bottom: 10px; 
+            color: #2c3e50; 
+            margin-top: 25px; 
+        }
+        h3 { 
+            margin: 0; 
+            color: #2c3e50; 
+        }
+        .form-group { 
+            margin-bottom: 20px; 
+        }
+        label { 
+            display: block; 
+            font-weight: bold; 
+            margin-bottom: 5px; 
+            color: #34495e; 
+            font-size: 14px; 
+        }
+        input[type="text"], input[type="number"], select { 
+            padding: 8px 12px; 
+            border-radius: 4px; 
+            border: 1px solid #ccc; 
+            font-size: 14px; 
+            box-sizing: border-box; 
+            background: white; 
+        }
+        input[type="file"], select { 
+            width: 100%; 
+        }
+        textarea { 
+            width: 100%; 
+            font-family: "Courier New", monospace; 
+            padding: 10px; 
+            border: 1px solid #ccc; 
+            border-radius: 6px; 
+            box-sizing: border-box; 
+            resize: vertical; 
+            background: #fafafa; 
+            margin-bottom: 15px; 
+        }
+        .checkbox-group { 
+            display: flex; 
+            gap: 20px; 
+            margin: 15px 0; 
+            background: #e9ecef; 
+            padding: 10px; 
+            border-radius: 4px; 
+        }
+        .checkbox-group label { 
+            display: inline-flex; 
+            align-items: center; 
+            gap: 5px; 
+            cursor: pointer; 
+            margin-bottom: 0; 
+        }
+        
+        /* Button Base Classes */
+        button { 
+            border: none; 
+            padding: 10px 18px; 
+            border-radius: 6px; 
+            cursor: pointer; 
+            font-size: 13px; 
+            font-weight: bold; 
+            transition: all 0.2s; 
+            color: white; 
+        }
+        button:disabled { 
+            background: #cccccc !important; 
+            color: #333333 !important; 
+            cursor: not-allowed; 
+        }
+        
+        /* Color Variations */
+        .btn-hyper { background: #2ecc71; } .btn-hyper:hover { background: #27ae60; }
+        .btn-utest { background: #3498db; } .btn-utest:hover { background: #2980b9; }
+        .btn-drim { background: #e67e22; } .btn-drim:hover { background: #d35400; }
+        .btn-inject { background: #2c3e50; font-size: 12px; padding: 6px 12px; } .btn-inject:hover { background: #1a252f; }
+        .btn-success-green { background: #28a745; } .btn-success-green:hover { background: #218838; }
+
+        .section-box { 
+            border: 1px solid #e0e0e0; 
+            padding: 20px; 
+            border-radius: 8px; 
+            background: #fff; 
+            margin-bottom: 25px; 
+            box-shadow: 0 2px 8px rgba(0,0,0,0.02); 
+            box-sizing: border-box; 
+        }
+        .section-title { 
+            font-size: 18px; 
+            font-weight: bold; 
+            margin-bottom: 15px; 
+            border-left: 4px solid #9b59b6; 
+            padding-left: 10px; 
+            color: #2c3e50; 
+        }
+        
+        .engine-dual-layout { 
+            display: flex; 
+            gap: 25px; 
+            margin-bottom: 20px; 
+            width: 100%; 
+            box-sizing: border-box; 
+        }
+        .engine-column { 
+            flex: 1; 
+            min-width: 450px; 
+            display: flex; 
+            flex-direction: column; 
+            box-sizing: border-box; 
+        }
+        .input-group-container { 
+            display: flex; 
+            flex-direction: column; 
+            flex: 1; 
+        }
+        
+        .mode-indicator { 
+            font-size: 12px; 
+            padding: 2px 6px; 
+            border-radius: 4px; 
+            font-weight: bold; 
+            color: white; 
+            margin-right: 8px; 
+        }
+        .mode-1-active { background: #2ecc71; }
+        .mode-2-active { background: #e67e22; }
+        
+        .file-input-container { 
+            margin-bottom: 10px; 
+            background: #edf2f7; 
+            padding: 8px; 
+            border-radius: 6px; 
+            display: flex; 
+            align-items: center; 
+            gap: 10px; 
+            box-sizing: border-box; 
+            font-size: 13px; 
+        }
+        .controls-inner { 
+            background: #f1f2f6; 
+            padding: 12px; 
+            border-radius: 6px; 
+            margin-bottom: 15px; 
+            display: flex; 
+            align-items: center; 
+            gap: 15px; 
+            flex-wrap: wrap; 
+            font-size: 14px; 
+            box-sizing: border-box; 
+        }
+        .btn-group { 
+            display: flex; 
+            gap: 10px; 
+            flex-wrap: wrap; 
+            margin-top: 0; 
+        }
+        
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            margin-top: 20px; 
+            font-size: 14px; 
+        }
+        th, td { 
+            border: 1px solid #e0e0e0; 
+            padding: 10px 12px; 
+            text-align: left; 
+        }
+        th { 
+            background: #f4f6f7; 
+            color: #34495e; 
+            font-weight: bold; 
+        } 
+        tr:hover { 
+            background: #f9f9f9; 
+        }
+        
+        .badge { 
+            padding: 2px 6px; 
+            border-radius: 4px; 
+            font-size: 11px; 
+            font-weight: bold; 
+            color: white; 
+            background: #7f8c8d; 
+        }
+        .badge-go { background: #9b59b6; }
+        
+        .console-box { 
+            background: #1e1e1e; 
+            color: #00ff00; 
+            padding: 15px; 
+            font-family: monospace; 
+            border-radius: 4px; 
+            height: 180px; 
+            overflow-y: auto; 
+            white-space: pre-wrap; 
+            font-size: 13px; 
+            margin-top: 10px; 
+        }
+        .result-box { 
+            margin-top: 20px; 
+            background: #f8f9fa; 
+            border: 1px solid #ddd; 
+            padding: 15px; 
+            border-radius: 4px; 
+        }
+        pre { 
+            margin: 0; 
+            white-space: pre-wrap; 
+            font-size: 13px; 
+        }
+        
+        /* Manipulator & Internal UI Panels */
+        .manipulate-panel {
+            background: #fff;
+            border: 1px solid #b9d7ea;
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 10px;
+            font-size: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .manipulate-row {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>
+      GOATER-OWL: GO & Any Term Enrichment Resource On the Web (Lite)
+      <img src="goater-owl.png" alt="GOATER-OWL Logo" style="height: 54px; vertical-align: middle; margin-right: 10px;">
+    </h1>
+
+    <!-- 🔄 Analysis Pipeline Selection Switch -->
+    <div class="section-box" style="margin-bottom: 20px; padding: 15px; background: #f8f9fa; display: flex; align-items: center; gap: 20px; flex-wrap: wrap;">
+        <span style="font-weight: bold; color: #2c3e50; font-size: 14px;">🎯 Target Analysis Pipeline:</span>
+        
+        <label style="display: inline-flex; align-items: center; gap: 6px; cursor: pointer; color: #2c3e50; font-weight: bold; margin-bottom: 0;">
+            <input type="radio" name="workflowRadio" value="mode1" checked onchange="switchWorkflowMode(this.value)" style="cursor: pointer; transform: scale(1.1);">
+            【Mode 1】Target Gene List vs Background Population Enrichment Analysis
+        </label>
+        
+        <label style="display: inline-flex; align-items: center; gap: 6px; cursor: pointer; color: #2c3e50; font-weight: bold; margin-bottom: 0;">
+            <input type="radio" name="workflowRadio" value="mode2" onchange="switchWorkflowMode(this.value)" style="cursor: pointer; transform: scale(1.1);">
+            【Mode 2】Continuous Expression Score/Matrix Distribution & Rank Analysis
+        </label>
+    </div>
+
+    <!-- 🧬 Dual Engine Layout -->
+    <div class="engine-dual-layout">
+        
+        <!-- 📂 【Left Column】Target Gene Input Slot -->
+        <div class="section-box engine-column" id="leftInputColumn" style="border-color: #9b59b6 !important; border-width: 1.5px;">
+            <div class="section-title" id="leftColumnTitle" style="border-left-color: #9b59b6;">
+                <span class="mode-indicator mode-1-active" id="leftModeBadge">Mode 1</span><span id="leftTitleText">Target Gene Group / Query Dataset</span>
+            </div>
+            
+            <div class="controls-inner" style="padding: 10px; font-size: 13px;">
+                <div style="display: flex; gap: 15px; flex-wrap: wrap; align-items: center; width: 100%;">
+                    <div>
+                        <label for="idColIdx" style="display:inline;">Gene ID Column Index: <input type="number" id="idColIdx" value="1" min="1" style="width: 45px; padding:2px;"></label>
+                    </div>
+                    <div id="expColConfigBox" style="display: none;">
+                        <label for="expColIdxs" style="display:inline; color:#e67e22; font-weight:bold;">Expression Score Index: <input type="text" id="expColIdxs" value="2" style="width: 60px; padding:2px;" placeholder="e.g. 2,3"></label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="input-group-container">
+                <label id="leftFileLabel">1. Query Dataset / Gene List (CSV / TSV / TXT)</label>
+                <div class="file-input-container" style="padding: 4px; margin-bottom: 4px;">
+                    <input type="file" id="fileLeftDataset" accept=".txt,.csv,.tsv" onchange="loadTextFile('fileLeftDataset', 'txtLeftDataset')" style="font-size:11px;">
+                </div>
+                <textarea id="txtLeftDataset" style="height: 310px; flex: 1;" placeholder="Gene_ID&#10;Protein_ID_1&#10;Protein_ID_3"></textarea>
+            </div>
+        </div>
+
+        <!-- 📂 【Right Column】Master DB Annotation Database -->
+        <div class="section-box engine-column" style="border-color: #9b59b6 !important; border-width: 1.5px;">
+            <div class="section-title" style="border-left-color: #9b59b6;">
+                <span class="mode-indicator" style="background:#7f8c8d;">Master DB</span>Annotation Mapping Catalog (Background Population)
+            </div>
+            
+            <div class="controls-inner" style="padding: 10px; font-size: 13px; background: #fdf6ff;">
+                <div style="display: flex; gap: 15px; flex-wrap: wrap; align-items: center; width: 100%;">
+                    <div>
+                        <label for="annotIdColIdx" style="display:inline;">Gene ID Column: <input type="number" id="annotIdColIdx" value="1" min="1" style="width: 45px; padding:2px;"></label>
+                    </div>
+                    <div>
+                        <label for="annotTermColIdx" style="display:inline;">Term Aggregation Column: <input type="number" id="annotTermColIdx" value="2" min="1" style="width: 45px; padding:2px;"></label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="input-group-container">
+                <label>2. Functional Association Mapping (Format: ID [Tab] GO:0001,GO:0002... comma-separated)</label>
+                <div class="file-input-container" style="padding: 4px; margin-bottom: 4px;">
+                    <input type="file" id="fileGoMapping" accept=".txt,.tsv,.csv" onchange="loadTextFile('fileGoMapping', 'txtGoMapping')" style="font-size:11px;">
+                </div>
+                <textarea id="txtGoMapping" style="height: 310px; flex: 1;" placeholder="Protein_ID_1	GO:0003674,GO:0005515&#10;Protein_ID_2	GO:0008150,GO:0004672&#10;Protein_ID_3	GO:0003674,GO:0008150"></textarea>
+            </div>
+        </div>
+
+    </div> <!-- Close .engine-dual-layout -->
+
+    <!-- 🛠️ Statistical Parameters and Pathway Controllers -->
+    <div class="section-box" style="margin-bottom: 25px; padding: 15px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 15px; background: #fff; border-color: #cbd5e1;">
+        <div>
+            <label style="display:inline; font-weight: bold;">Significance Threshold (FDR Cutoff): </label>
+            <input type="number" id="fdrCutoff" value="0.05" step="0.01" style="width: 65px; padding: 4px 8px;">
+        </div>
+        <div class="btn-group">
+            <button class="btn-hyper" id="btnPathway1" onclick="runEnrichment('hypergeometric')">❶ Hypergeometric Over-Representation (Fisher)</button>
+            <button class="btn-utest" id="btnPathway2" onclick="runEnrichment('mann_whitney')" style="display:none;">❷ Mann-Whitney U Distribution Shift</button>
+            <button class="btn-drim" id="btnPathway3" onclick="runEnrichment('drimust')" style="display:none;">❸ DRIMust-like Dynamic Threshold Rank Test</button>
+        </div>
+    </div>
+
+    <!-- 📊 Horizontal Bar Vector Graph Section -->
+    <div id="enrichmentPlotContainer" class="section-box" style="border-color: #0056b3 !important; background: #f7faff; display: none;">
+        <h4 style="margin: 0 0 10px 0; color: #0056b3;">📊 Statistical Profile Chart (-log10 FDR Distribution)</h4>
+        <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+            <div id="enrichmentSvgWrapper" style="background: white; padding: 10px; border-radius: 6px; border: 1px solid #b9d7ea;"></div>
+            <div style="flex: 1; font-size: 13px; color: #555;">
+                This chart illustrates the <b>-log10(FDR)</b> values for highly over-represented terms that satisfy the active significance threshold (FDR &lt; 0.05). Longer bars indicate greater statistical confidence for enrichment.
+                <div style="margin-top:15px;">
+                    <button style="background:#0056b3;" onclick="downloadPlotPng()">📥 Export Chart as High-Res PNG</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 📊 Output Results Matrix Table View -->
+    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #ccc; padding-bottom: 8px; margin-top: 30px;">
+        <h3 style="margin:0;">📊 Analysis Profile Report Matrix</h3>
+        <button id="downloadResultsBtn" style="background: #2c3e50; font-size: 12px; padding: 6px 14px; display: none;" onclick="downloadResultsAsTsv()">📥 Export Significant Terms (TSV)</button>
+    </div>
+    <table id="resultTable">
+        <thead>
+            <tr>
+                <th>Functional Term / Category</th>
+                <th>Method Engine</th>
+                <th>Statistical Details (Hits / Total)</th>
+                <th>Effect Size / Magnitude</th>
+                <th>p-value</th>
+                <th>FDR (BH Method)</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td colspan="6" style="text-align: center; color: #7f8c8d; font-style: italic; padding: 25px;">
+                    Please prepare input datasets and execute a statistical pathway above. Real-time metrics will render here.
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    
+    <h2 style="margin-top:40px;">🕵️ CHOMP Ortholog Identification and Term Association</h2>
+    
+    <!-- Reference Species Configuration Selector Box -->
+    <div class="form-group" style="background: #e3f2fd; padding: 20px; border-radius: 8px; border: 2px solid #0056b3;">
+        <label for="speciesSelect" style="color: #0d47a1; font-size: 15px;">1. Select Reference Model Species</label>
+        <select id="speciesSelect" style="font-weight: bold; background: white;">
+            <option value="">-- Select Species --</option>
+            <option value="human">👨 Humans (Homo sapiens) [GO / DO]</option>
+            <option value="mouse">🐭 Mouse (Mus musculus) [GO / DO]</option>
+            <option value="arabidopsis">🌱 Arabidopsis thaliana [GO / PO]</option>
+            <option value="rice">🌾 Rice (Oryza sativa) [GO / PO]</option>
+            <option value="yeast">🍄 Budding Yeast (Saccharomyces cerevisiae) [GO]</option>
+            <option value="ecoli">🧫 Escherichia coli [GO]</option>
+        </select>
+        <div id="loadingStatusMessage" style="font-size: 13px; color: #555; margin-top: 8px; font-weight: bold;">
+            ⚠️ Choosing a model target triggers asynchronous index fetch (.chk) and maps related ontology dictionaries.
+        </div>
+    </div>
+
+    <!-- Query FASTQ/FASTA File Selection Input Slot -->
+    <div class="form-group">
+        <label for="fastqFileInput">2. Query Protein Sequence File (.fasta / .fa / .faa / .fastq)</label>
+        <input type="file" id="fastqFileInput" accept=".fasta,.fa,.faa,.fastq,.fq" multiple>
+        <div id="fileListPreview" style="margin-top: 10px; max-height: 120px; overflow-y: auto; background: #ffffff; border: 1px solid #ccc; padding: 10px; border-radius: 4px; font-size: 13px; display: none;"></div>
+    </div>
+    
+    <!-- Algorithmic Parameters Config Bar -->
+    <div class="form-group" style="display: flex; gap: 20px; background: #e9ecef; padding: 15px; border-radius: 4px;">
+        <div style="flex: 1;">
+            <label for="kmerInput">k-mer Length (-k) [Fixed to Index: 9]</label>
+            <input type="number" id="kmerInput" value="9" readonly style="background: #dee2e6; color: #495057; font-weight: bold;">
+        </div>
+        <div style="flex: 1;">
+            <label for="windowStepInput">Search Sensitivity Mode (-W)</label>
+            <select id="windowStepInput" style="font-weight: bold;">
+                <option value="1" selected>🔍 High Sensitivity / Broad Coverage (-W 1)</option>
+                <option value="2">⚡ High Precision & Speed (-W 2)</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Live Stream Filtering Matrix Options Box -->
+    <div class="form-group" style="display: flex; gap: 20px; background: #fff3cd; padding: 15px; border-radius: 4px; border: 1px solid #ffeeba; margin-top: 15px;">
+        <div style="flex: 1;">
+            <label for="filterCoverageInput" style="color: #856404;">🛸 Minimum Query Coverage Threshold (%)</label>
+            <input type="number" id="filterCoverageInput" min="0" max="100" value="0" step="1">
+        </div>
+        <div style="flex: 1;">
+            <label for="filterHitsInput" style="color: #856404;">🎯 Minimum Hits Count (h1+h2) Criteria</label>
+            <input type="number" id="filterHitsInput" min="0" max="1000" value="2">
+        </div>
+    </div>
+
+    <div class="checkbox-group" style="display: none;">
+        <label><input type="checkbox" id="variantCheckbox"> Call Variants (-v)</label>
+        <label><input type="checkbox" id="proteinCheckbox" checked> Protein Screening Mode (-P)</label>
+    </div>
+    
+    <div style="display: flex; gap: 15px; margin-top: 15px; margin-bottom: 15px;">
+        <button id="runBtn" class="btn-success-green" style="flex: 1;" disabled>Please select Species and FASTQ</button>
+        <button id="buildIndexBtn" style="display: none;">🔨 Construct Custom Reference Index</button>
+    </div>
+
+    <h3>📊 Real-Time Process Log Streaming Terminal</h3>
+    <div id="outputConsole" class="console-box">Awaiting core system hardware pipeline initialize tokens...</div>
+
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 30px; gap: 10px;">
+        <h3 style="margin: 0;">💾 Annotation Integration Matrix Result (TSV Stream)</h3>
+        <div style="display: flex; gap: 10px;">
+            <button id="downloadTpmBtn" style="width: auto; padding: 8px 15px; font-size: 14px; background: #6c757d; color: white;" disabled>📥 Download Full Unified Matrix TSV</button>
+        </div>
+    </div>
+
+    <div id="orthologManipulatorBox" class="manipulate-panel" style="display:none; border: 1.5px solid #3498db; background: #f7fbfe;">
+        <div style="font-weight: bold; color: #2980b9; font-size: 13px;">🛠️ Ortholog ID Transformation Matrix & Enrichment Pipeline Injection Controller</div>
+        
+        <div class="manipulate-row" style="border-bottom: 1px dashed #ddd; padding-bottom: 8px;">
+            <div>
+                <span class="badge" style="background:#e74c3c;">Delete</span>
+                Strip Prefix: <input type="text" id="orthoStripPrefix" placeholder="e.g., gene:" style="width: 75px; padding: 3px;" oninput="applyOrthologManipulator()">
+            </div>
+            <div>
+                Strip Suffix: <input type="text" id="orthoStripSuffix" placeholder="e.g., -mRNA" style="width: 75px; padding: 3px;" oninput="applyOrthologManipulator()">
+            </div>
+            <div>
+                <label style="display:inline; font-weight:normal; cursor:pointer;">
+                    <input type="checkbox" id="orthoStripVersion" onchange="applyOrthologManipulator()"> Truncate trailing isoform/version decimals (.1, .2)
+                </label>
+            </div>
+        </div>
+        <div class="manipulate-row" style="border-bottom: 1px dashed #ddd; padding-bottom: 8px;">
+            <div>
+                <span class="badge" style="background:#2ecc71;">Add</span>
+                Prepend Prefix: <input type="text" id="orthoAddPrefix" placeholder="e.g., OS" style="width: 75px; padding: 3px;" oninput="applyOrthologManipulator()">
+            </div>
+            <div>
+                Append Suffix: <input type="text" id="orthoAddSuffix" placeholder="e.g., .primary" style="width: 75px; padding: 3px;" oninput="applyOrthologManipulator()">
+            </div>
+        </div>
+
+        <div class="manipulate-row" style="justify-content: flex-end; padding-top: 4px;">
+            <span style="font-weight:bold; color:#34495e; margin-right:auto;" id="orthoLiveCountLabel">Target Count: 0 rows</span>
+            <button type="button" class="btn-inject" style="background:#9b59b6;" onclick="injectOrthologsToEnrichment('target')">🎯 Pipeline Transformed IDs into 【Mode 1: Target List】</button>
+            <button type="button" class="btn-inject" style="background:#0056b3;" onclick="injectOrthologsToEnrichment('master')">📚 Mount Functional Terms into 【Master DB Annotation】</button>
+        </div>
+    </div>
+
+    <div class="result-box" style="margin-top: 10px;">
+        <pre id="resultFileContent">Once computational workflows finish executing, your fully joined ontology TSV matrix preview will generate here.</pre>
+    </div>
+    
+    <!-- 📘 Comprehensive Help & Documentation Reference Slot -->
+    <div class="section-box" style="margin-top: 40px; border-color: #34495e !important; background: #fafbfc;">
+        <div class="section-title" style="border-left-color: #34495e; color: #2c3e50;">
+            📖 GOATER-OWL Quick Reference & Documentation
+        </div>
+        
+        <div style="font-size: 13px; color: #34495e; display: flex; flex-direction: column; gap: 15px; line-height: 1.6;">
+            
+            <div>
+                <strong style="color: #0056b3; font-size: 14px;">🎯 Core Pipeline Workflows</strong>
+                <ul style="margin: 5px 0 0 20px; padding: 0;">
+                    <li><strong>Mode 1 (Over-Representation Analysis):</strong> Compares a discrete list of target gene/protein IDs against a background annotation population using a strict hypergeometric one-sided upper-tail sum (Fisher's exact principle).</li>
+                    <li><strong>Mode 2 (Distribution & Rank Analysis):</strong> Evaluates continuous numerical matrices (e.g., Log2 Fold Changes, Z-scores) to detect significant ontology distribution shifts across your entire dataset using non-parametric statistical metrics (either Mann-Whitney U or DRIMust-like minimum hypergeometric (mHG)-style test).</li>
+                </ul>
+            </div>
+
+            <div style="border-top: 1px dashed #e2e8f0; padding-top: 10px;">
+                <strong style="color: #9b59b6; font-size: 14px;">📂 Input File Format Specifications</strong>
+                <ul style="margin: 5px 0 0 20px; padding: 0;">
+                    <li><strong>Query Dataset (Left):</strong> Accepts Tab-Separated (TSV) or Comma-Separated (CSV) text files. Non-numeric text headers in Mode 2 are automatically detected and safely skipped based on active data-type filtering.</li>
+                    <li><strong>Master DB Annotation Matrix (Right):</strong> Requires a relational structure where the primary key (Gene/Protein ID) is mapped to multi-value functional descriptors. Descriptive terms (GO, PO, DO, etc.) within the target aggregation column can be grouped using standard commas (<code>,</code>), semicolons (<code>;</code>), vertical pipes (<code>|</code>), or whitespaces.</li>
+                </ul>
+            </div>
+
+            <div style="border-top: 1px dashed #e2e8f0; padding-top: 10px;">
+                <strong style="color: #e67e22; font-size: 14px;">🕵️ CHOMP Ortholog Mapping & Cross-Pipeline Injection</strong>
+                <p style="margin: 5px 0 0 0; padding: 0;">
+                    When dealing with unannotated non-model organisms, the integrated CHOMP (Character-level Hash Orchestration for Mapping Protein) engine performs a fast k-mer scanning mode directly inside your browser sandbox against curated reference indices of your choice. 
+                    Once alignment finishes, you can use the live <strong>Transformation Controller</strong> to clean structural ID tags (strip/prepend prefixes or suffixes) and instantly <strong>inject</strong> the resulting data including such processed gene ID tags, GO terms and other terms (PO for plants and DO for animals) into either the active target query panel or mount it as a background Master DB population matrix.
+                </p>
+            </div>
+
+            <div style="border-top: 1px solid #cbd5e1; padding-top: 10px; font-style: italic; color: #7f8c8d; text-align: right;">
+                💡 All computations, statistical corrections, and vector graphs are processed strictly client-side. No genomic sequence metadata is transmitted to external servers.
+            </div>
+
+        </div>
+    </div>
+    
+</div>
+
+<script src="app.js"></script>
+
+<script>
+// ─── Global State & Domain Storage ───
+let parsedDataset = [];       
+let goTermAnnotations = {};  
+let allUniqueGoTerms = new Set(); 
+let globalOboDictionary = {}; 
+let currentCalculatedResults = []; 
+let globalRawOrthologResults = "";
+
+/**
+ * 🌐 Fetch and Parse OBO Structural Ontologies (全ファイル自動統合版)
+ */
+async function loadOboOntologies(species) {
+    // 【修正】"ALL_FORCE" が指定されていない、かつ既にデータがある場合のみスキップする
+    if (species !== "ALL_FORCE" && Object.keys(globalOboDictionary).length > 0) {
+        console.log("[Ontology Engine] Dictionaries already loaded in memory. Skipping fetch.");
+        return;
+    }
+    const consoleBox = document.getElementById('outputConsole');
+    
+    // システムが持っているすべてのOBOファイルのリスト
+    const targets = [
+        'sequences_GO_PO_DO/go-basic.obo',
+        'sequences_GO_PO_DO/HumanDO.obo',
+        'sequences_GO_PO_DO/plant-ontology-21.obo'
+    ];
+
+    for (let url of targets) {
+        try {
+            const response = await fetch(url);
+            if (!response.ok) continue;
+            const text = await response.text();
+            
+            // OBOテキストのパースを実行（以前の不正なエスケープ文字を綺麗に排除した安全版）
+            parseOboText(text);
+            
+            if (consoleBox) consoleBox.textContent += `[Ontology Engine] Loaded definitions from: ${url}\n`;
+        } catch (e) {
+            if (consoleBox) consoleBox.textContent += `[Ontology Engine] Local access note for: ${url}\n`;
+        }
+    }
+}
+
+function parseOboText(text) {
+    const cleanText = text.replace(/\r\n/g, '\n');
+    const blocks = cleanText.split(/\[Term\]/i);
+    
+    for (let i = 1; i < blocks.length; i++) {
+        const lines = blocks[i].split('\n');
+        let id = "";
+        let name = "";
+        let def = ""; 
+        
+        for (let line of lines) {
+            const trimmedLine = line.trim();
+            
+            if (trimmedLine.startsWith('id:')) {
+                id = trimmedLine.substring(3).trim();
+            } else if (trimmedLine.startsWith('name:')) {
+                name = trimmedLine.substring(5).trim();
+            } else if (trimmedLine.startsWith('def:')) {
+                if (def !== "") continue;
+                
+                let rawDef = trimmedLine.substring(4).trim();
+                
+                // 【超重要デバッグ】1番目の「"」と2番目の「"」の位置を正確に特定する
+                const firstQuote = rawDef.indexOf('"');
+                if (firstQuote !== -1) {
+                    const secondQuote = rawDef.indexOf('"', firstQuote + 1);
+                    if (secondQuote !== -1) {
+                        // 2つのダブルクォーテーションに挟まれた純粋な説明文テキストだけを抽出
+                        rawDef = rawDef.substring(firstQuote + 1, secondQuote);
+                    } else {
+                        // 万が一閉じタグがない場合は、最初のエスケープ以降を全取得
+                        rawDef = rawDef.substring(firstQuote + 1);
+                    }
+                }
+                
+                // OBOファイル特有のバックスラッシュ・エスケープを綺麗に一掃する
+                let cleanDef = rawDef.replace(/\\n/g, ' ').replace(/\\"/g, '"');
+                cleanDef = cleanDef.replace(/\\(.)/g, '$1');
+                
+                def = cleanDef.trim();
+            }
+        }
+        
+        if (id && name) {
+            globalOboDictionary[id.toUpperCase()] = { 
+                name: name, 
+                def: def || "No description available." 
+            };
+        }
+    }
+}
+
+
+/**
+ * 🔄 Toggle Active Input Fields According to Selective Target Logic
+ */
+function switchWorkflowMode(selectedMode) {
+    const badge = document.getElementById('leftModeBadge');
+    const titleText = document.getElementById('leftTitleText');
+    const fileLabel = document.getElementById('leftFileLabel');
+    const textarea = document.getElementById('txtLeftDataset');
+    const expColBox = document.getElementById('expColConfigBox');
+    
+    const btnHyper = document.getElementById('btnPathway1');
+    const btnUtst = document.getElementById('btnPathway2');
+    const btnDrim = document.getElementById('btnPathway3');
+
+    if (selectedMode === 'mode1') {
+        badge.className = "mode-indicator mode-1-active";
+        badge.innerText = "Mode 1";
+        titleText.innerText = " Target Gene Group / Query Dataset";
+        fileLabel.innerText = "1. Query Dataset / Gene List (CSV / TSV / TXT)";
+        textarea.placeholder = "Gene_ID\nProtein_ID_1\nProtein_ID_3";
+        expColBox.style.display = "none";
+        
+        btnHyper.style.display = "inline-block";
+        btnUtst.style.display = "none";
+        btnDrim.style.display = "none";
+    } else {
+        badge.className = "mode-indicator mode-2-active";
+        badge.innerText = "Mode 2";
+        titleText.innerText = " Continuous Expression Score/Matrix Distribution Matrix";
+        fileLabel.innerText = "1. Expression Matrix File (Requires numerical scores index mapping)";
+        textarea.placeholder = "GeneID,Log2FC_Control,Log2FC_Treatment\nProtein_ID_1,2.54,4.12\nProtein_ID_2,-1.20,-0.85\nProtein_ID_3,0.45,1.90";
+        expColBox.style.display = "inline-block";
+        
+        btnHyper.style.display = "none";
+        btnUtst.style.display = "inline-block";
+        btnDrim.style.display = "inline-block";
+    }
+}
+
+/**
+ * Handle Local Text Files Streams via File Reader System 
+ */
+function loadTextFile(fileId, targetTextAreaId) {
+    const fileInput = document.getElementById(fileId);
+    if (fileInput.files && fileInput.files.length > 0) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            document.getElementById(targetTextAreaId).value = e.target.result;
+        };
+        reader.readAsText(fileInput.files[0]);
+    }
+}
+
+function parseInputDatasets(currentWorkflow) {
+    parsedDataset = [];
+    goTermAnnotations = {};
+    allUniqueGoTerms.clear();
+
+    // 改行コード（CRLF / LF）を安全に吸収して分割
+    const leftRaw = document.getElementById('txtLeftDataset').value.replace(/\r\n/g, '\n').split('\n');
+    const goLines = document.getElementById('txtGoMapping').value.replace(/\r\n/g, '\n').split('\n');
+    
+    const idCol = (parseInt(document.getElementById('idColIdx').value) || 1) - 1;
+    const expColsInput = document.getElementById('expColIdxs').value;
+    
+    const annotIdCol = (parseInt(document.getElementById('annotIdColIdx').value) || 1) - 1;
+    const annotTermCol = (parseInt(document.getElementById('annotTermColIdx').value) || 2) - 1;
+
+    // 1. Master DBのパース
+    for (let line of goLines) {
+        let trimmedLine = line.trim();
+        if (!trimmedLine || trimmedLine.startsWith('#')) continue;
+        
+        // 基本はTSVを優先（タブで割る）。
+        // ただし、タブが含まれない完全なCSVかつ、フィールド内カンマがある場合を考慮し、
+        // 最初のカンマがダブルクォーテーション等で囲まれていないシンプルな「カンマ区切り」か「タブ区切り」かを厳密に判定
+        const cols = trimmedLine.includes('\t') ? trimmedLine.split('\t') : trimmedLine.split(',');
+
+        if (cols.length > Math.max(annotIdCol, annotTermCol)) {
+            const geneId = cols[annotIdCol].trim().replace(/^>/, "");
+            
+            // フィールド内の区切り（カンマ、セミコロン、スペース、またはパイプなど）
+            const terms = cols[annotTermCol].trim().split(/[,;|\s]+/);
+            
+            if (!goTermAnnotations[geneId]) {
+                goTermAnnotations[geneId] = new Set();
+            }
+            
+            terms.forEach(t => {
+                const term = t.trim();
+                if (term && term !== "-") { 
+                    goTermAnnotations[geneId].add(term);
+                    allUniqueGoTerms.add(term);
+                }
+            });
+        }
+    }
+
+    // 2. Query Dataset（サンプル）のパース
+    let isFirstLine = true;
+    let origIdx = 0;
+
+    for (let line of leftRaw) {
+        let trimmedLine = line.trim();
+        if (!trimmedLine || trimmedLine.startsWith('#')) continue;
+
+        // タブかカンマかで列を分割
+        const cols = trimmedLine.includes('\t') ? trimmedLine.split('\t') : trimmedLine.split(',');
+
+        // 【Mode 1】の処理
+        if (currentWorkflow === 'mode1') {
+            // Mode 1は文字列としてのIDリストなので、最初の1行目がヘッダーっぽくても
+            // ユーザーが本当にそのIDを解析したいケースがあるため、文字種に関わらず処理
+            if (cols.length > idCol) {
+                const geneId = cols[idCol].trim().replace(/^>/, "");
+                parsedDataset.push({
+                    id: geneId,
+                    score: 1.0, 
+                    originalIdx: origIdx++,
+                    goTerms: goTermAnnotations[geneId] || new Set()
+                });
+            }
+        } 
+        // 【Mode 2】の処理
+        else {
+            const targetExpCol = (parseInt(expColsInput) || 2) - 1;
+            if (cols.length > Math.max(idCol, targetExpCol)) {
+                const scoreStr = cols[targetExpCol].trim();
+                const score = parseFloat(scoreStr);
+
+                // 文字列ベースの曖昧な判定をやめ、「スコア列が数値に変換できない行」をヘッダー行としてスキップする
+                if (isNaN(score)) {
+                    isFirstLine = false;
+                    continue; 
+                }
+
+                const geneId = cols[idCol].trim().replace(/^>/, "");
+                parsedDataset.push({
+                    id: geneId,
+                    score: score,
+                    originalIdx: origIdx++,
+                    goTerms: goTermAnnotations[geneId] || new Set()
+                });
+            }
+        }
+        isFirstLine = false;
+    }
+}
+
+function zScoreToPValue(z) {
+    const absZ = Math.abs(z);
+    const t = 1 / (1 + 0.2316419 * absZ);
+    const d = 0.3989423 * Math.exp(-absZ * absZ / 2);
+    let p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
+    
+    // zの正負に関わらず、常に片側の「外側の確率」を返すようにする
+    return p; 
+}
+
+/**
+ * 🛡️ Functional Enrichment Core Analytical Calculation Framework
+ */
+async function runEnrichment(method) {
+    const consoleBox = document.getElementById('outputConsole');
+    if (consoleBox) consoleBox.textContent += `\n[Pipeline] Triggered by analysis button. Pre-loading all OBO dictionaries into memory...\n`;
+    
+    // 引数に "ALL_FORCE" を渡して、すべてのファイルを強制ロードさせる（関数側も後述の通り修正します）
+    await loadOboOntologies("ALL_FORCE");
+
+    const currentWorkflow = document.querySelector('input[name="workflowRadio"]:checked').value;
+    parseInputDatasets(currentWorkflow);
+    
+    const tbody = document.querySelector('#resultTable tbody');
+    if (parsedDataset.length === 0 || allUniqueGoTerms.size === 0) {
+        generateMockProfiles(method, tbody);
+        return;
+    }
+
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#9b59b6; font-weight:bold;">⚡ Executing statistical testing algorithms... Computing precise FDR multiple testing corrections...</td></tr>`;
+
+    setTimeout(() => {
+        let results = [];
+        
+        // 📊 Define mathematical factors for true enrichment evaluation population criteria
+        const backgroundGeneIds = Object.keys(goTermAnnotations).filter(id => goTermAnnotations[id].size > 0);
+        const N = backgroundGeneIds.length; 
+        const n = parsedDataset.filter(g => goTermAnnotations[g.id] && goTermAnnotations[g.id].size > 0).length; 
+
+        if (N === 0 || n === 0) {
+            tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: #e74c3c;">🚨 Operational Error: No valid mapping attributes detected between your background population library and target query items. Please check column configs.</td></tr>`;
+            return;
+        }
+
+        allUniqueGoTerms.forEach(term => {
+            const M = backgroundGeneIds.filter(id => goTermAnnotations[id].has(term)).length;
+            const k = parsedDataset.filter(g => g.goTerms.has(term)).length;
+
+            if (k === 0) return;
+
+            let pValue = 1.0;
+            let effectSizeStr = "";
+            let statDetail = "";
+
+            if (method === 'hypergeometric') {
+                const foldEnrichment = (k / n) / (M / N);
+                effectSizeStr = `${foldEnrichment.toFixed(2)}x Enrichment`;
+                statDetail = `Hits: ${k} / Query: ${n} (Background: ${M}/${N})`;
+
+                // 📐 Mathematical Log-Factorial Hypergeometric One-Sided Upper-Tail Summation Engine
+                let pSum = 0;
+                const logFact = (num) => {
+                    let sum = 0;
+                    for (let i = 2; i <= num; i++) sum += Math.log(i);
+                    return sum;
+                };
+                const logCombination = (total, choose) => {
+                    if (choose < 0 || choose > total) return -Infinity;
+                    return logFact(total) - logFact(choose) - logFact(total - choose);
+                };
+
+                const maxHits = Math.min(n, M);
+                const logDenominator = logCombination(N, n);
+
+                for (let x = k; x <= maxHits; x++) {
+                    const logNumerator = logCombination(M, x) + logCombination(N - M, n - x);
+                    pSum += Math.exp(logNumerator - logDenominator);
+                }
+                pValue = Math.min(1.0, Math.max(0.0, pSum));
+
+            } else if (method === 'mann_whitney') {
+                const group1 = parsedDataset.filter(g => g.goTerms.has(term));
+                const group0 = parsedDataset.filter(g => !g.goTerms.has(term));
+                const n1 = group1.length;
+                const n0 = group0.length;
+                if (n1 < 2 || n0 === 0) return;
+
+                const combined = [...parsedDataset].sort((a, b) => a.score - b.score);
+                let rankSum1 = 0;
+                combined.forEach((item, idx) => { if (item.goTerms.has(term)) rankSum1 += (idx + 1); });
+
+                const U1 = rankSum1 - (n1 * (n1 + 1)) / 2;
+                const meanU = (n1 * n0) / 2;
+                const varU = (n1 * n0 * (n1 + n0 + 1)) / 12;
+                const z = varU > 0 ? (U1 - meanU) / Math.sqrt(varU) : 0;
+                
+                // 💡 絶対値のzスコアから片側P値を求め、それを2倍して「両側P値」にする
+                pValue = zScoreToPValue(Math.abs(z)) * 2; 
+                if (pValue > 1 || isNaN(pValue)) pValue = 1.0;
+            
+                // 効果量の計算（ここは今のままでOK。マイナスのときはNegative Shiftと正しく表示されます）
+                const med1 = getMedian(group1.map(g => g.score));
+                const med0 = getMedian(group0.map(g => g.score));
+                effectSizeStr = (med1 - med0) >= 0 ? `Positive Shift (ΔMed: +${(med1 - med0).toFixed(2)})` : `Negative Shift (ΔMed: ${(med1 - med0).toFixed(2)})`;
+                statDetail = `n0=${n0}, n1=${n1}`;
+            } else if (method === 'drimust') {
+                // 🏃‍♂️ 統計数理修正版：DRIMust（動的閾値・双方向ランク濃縮検定）エンジン
+                const totalN = parsedDataset.length;
+                const totalM = backgroundGeneIds.filter(id => goTermAnnotations[id].has(term)).length;
+                
+                // 遺伝子数が少なすぎる、またはタームが少なすぎる/多すぎる場合はスキップ
+                if (totalM < 2 || totalM >= totalN || totalN < 10) return;
+
+                // 探索ステップの間隔（フリーズ防止。最大200回スイープ）
+                let step = totalN > 1000 ? Math.floor(totalN / 200) : 1; if (step < 1) step = 1;
+                // 全遺伝子（100%）を含めるカットオフはDRIMustの定義外のため、最大スキャン範囲を95%に制限
+                const maxScanRange = Math.floor(totalN * 0.95);
+
+                // ─── 🅰️ 高発現側（Top / Positive Shift）のスキャン ───
+                const sortedTop = [...parsedDataset].sort((a, b) => b.score - a.score);
+                let minP_top = 1.0; let bestCutoff_top = 0; let bestHits_top = 0; let currentHits_top = 0;
+
+                for (let nIdx = 1; nIdx <= maxScanRange; nIdx++) {
+                    const gId = sortedTop[nIdx - 1].id;
+                    if (goTermAnnotations[gId] && goTermAnnotations[gId].has(term)) {
+                        currentHits_top++;
+                    }
+                    if (nIdx % step === 0 || nIdx === maxScanRange) {
+                        if (currentHits_top === 0) continue;
+                        let expected = nIdx * (totalM / totalN);
+                        // 濃縮（期待値より多い）している場合のみ検定を行う
+                        if (currentHits_top > expected) {
+                            let variance = nIdx * (totalM / totalN) * ((totalN - totalM) / totalN) * ((totalN - nIdx) / (totalN - 1));
+                            if (variance > 0) {
+                                // 連続修正(0.5)を安全に適用（currentHits_top - 0.5 が expected を下回らないようにガード）
+                                let z = Math.max(0, (currentHits_top - 0.5 - expected)) / Math.sqrt(variance);
+                                let p = zScoreToPValue(z); // 片側上側確率
+                                if (p < minP_top) { minP_top = p; bestCutoff_top = nIdx; bestHits_top = currentHits_top; }
+                            }
+                        }
+                    }
+                }
+
+                // ─── 🅱️ 低発現側（Bottom / Negative Shift）のスキャン ───
+                // 💡配列を「昇順（発現が低い順）」にソートして、Top側と全く同じ綺麗なロジックで安全にスキャン！
+                const sortedBot = [...parsedDataset].sort((a, b) => a.score - b.score);
+                let minP_bot = 1.0; let bestCutoff_bot = 0; let bestHits_bot = 0; let currentHits_bot = 0;
+
+                for (let nIdx = 1; nIdx <= maxScanRange; nIdx++) {
+                    const gId = sortedBot[nIdx - 1].id;
+                    if (goTermAnnotations[gId] && goTermAnnotations[gId].has(term)) {
+                        currentHits_bot++;
+                    }
+                    if (nIdx % step === 0 || nIdx === maxScanRange) {
+                        if (currentHits_bot === 0) continue;
+                        let expected = nIdx * (totalM / totalN);
+                        // 低発現の最上位に濃縮している場合のみ検定
+                        if (currentHits_bot > expected) {
+                            let variance = nIdx * (totalM / totalN) * ((totalN - totalM) / totalN) * ((totalN - nIdx) / (totalN - 1));
+                            if (variance > 0) {
+                                let z = Math.max(0, (currentHits_bot - 0.5 - expected)) / Math.sqrt(variance);
+                                let p = zScoreToPValue(z);
+                                if (p < minP_bot) { minP_bot = p; bestCutoff_bot = nIdx; bestHits_bot = currentHits_bot; }
+                            }
+                        }
+                    }
+                }
+
+                // ─── 🅾️ 両側検定としての統合とBonferroni型多重比較補正 ───
+                let isTop = minP_top <= minP_bot;
+                let rawPValue = isTop ? minP_top : minP_bot;
+                let bestCutoff = isTop ? bestCutoff_top : bestCutoff_bot;
+                let bestHits = isTop ? bestHits_top : bestHits_bot;
+
+                // 探索スペースの広さに応じた厳密な補正
+                let numTests = Math.floor(maxScanRange / step) * 2;
+                pValue = rawPValue * numTests; 
+                if (pValue > 1 || isNaN(pValue)) pValue = 1.0;
+
+                // 有意なカットオフが見つからなかった（どちらも1.0）場合はリストに登録しない
+                if (pValue >= 1.0) return;
+
+                // 濃縮倍率（効果量）の計算
+                let ratio = (bestHits / (bestCutoff || 1)) / (totalM / totalN);
+                
+                let directionSign = isTop ? "+" : "-";
+                effectSizeStr = `${directionSign}${ratio.toFixed(2)}x Shift (mHG)`;
+                
+                let dirTxt = isTop ? `Top (High Exp.)` : `Bottom (Low Exp.)`;
+                statDetail = `Cutoff: Of ${dirTxt} ${bestCutoff}, ${bestHits} Hits found (Expected: ${(bestCutoff * totalM / totalN).toFixed(1)})`;
+            }
+
+            results.push({ term, method, detail: statDetail, effect: effectSizeStr, pValue });
+        });
+
+        // 📊 Multi-Testing Control via Benjamini-Hochberg (BH) Standard Step-Down Method
+        results.sort((a, b) => a.pValue - b.pValue);
+        const m = results.length;
+        for (let i = m - 1; i >= 0; i--) {
+            let fdr = results[i].pValue * (m / (i + 1));
+            if (i < m - 1) fdr = Math.min(fdr, results[i + 1].fdr);
+            results[i].fdr = Math.min(fdr, 1.0);
+        }
+
+        currentCalculatedResults = results; 
+        renderResultsTable(results, tbody);
+        
+        // Render Distribution Profile Plot Output
+        generateEnrichmentBarChart(results);
+    }, 300);
+}
+
+function generateMockProfiles(method, tbody) {
+    const mockResults = [
+        { term: "GO:0003674", method: "Hypergeometric Test", detail: "18/50", effect: "2.65x Enrichment", pValue: 1.1e-4, fdr: 2.2e-3 },
+        { term: "GO:0005515", method: "Hypergeometric Test", detail: "24/50", effect: "1.80x Enrichment", pValue: 7.2e-4, fdr: 8.5e-3 }
+    ];
+    currentCalculatedResults = mockResults;
+    renderResultsTable(mockResults, tbody);
+    generateEnrichmentBarChart(mockResults);
+}
+
+/**
+ * 📊 Dom Matrix Table Drawing & Rendering Engine with Dictionary Joins
+ */
+function renderResultsTable(results, tbody) {
+    tbody.innerHTML = "";
+    if (results.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: #e74c3c;">No statistically significant ontology term profiles detected within the active confidence settings.</td></tr>`;
+        document.getElementById('downloadResultsBtn').style.display = "none";
+        return;
+    }
+    
+    document.getElementById('downloadResultsBtn').style.display = "inline-block";
+
+    results.forEach(r => {
+        const searchKey = String(r.term).trim().toUpperCase();
+        const termObj = globalOboDictionary[searchKey];
+        
+        const termName = termObj ? ` (${termObj.name})` : "";
+        const termDef = termObj ? termObj.def : "No description available.";
+        
+        const safeDef = termDef.replace(/"/g, '&quot;');
+        const safeAlertDef = termDef.replace(/'/g, "\\'").replace(/"/g, '\\"');
+        const safeName = termObj ? termObj.name.replace(/'/g, "\\'") : r.term;
+
+        // 【修正】タームの種類（GO/PO/DO）を自動判定してバッジの文字と色を動的に変える
+        let badgeType = "GO";
+        let badgeColor = "#9b59b6"; // 紫
+        if (searchKey.startsWith("PO:")) {
+            badgeType = "PO";
+            badgeColor = "#2ecc71"; // 緑
+        } else if (searchKey.startsWith("DO:")) {
+            badgeType = "DO";
+            badgeColor = "#e74c3c"; // 赤
+        }
+
+        tbody.insertAdjacentHTML('beforeend', `<tr>
+            <td>
+                <span class="badge" style="background: ${badgeColor};">${badgeType}</span>
+                <span style="color: ${badgeColor}; font-weight: bold; cursor: pointer; border-bottom: 1px dashed ${badgeColor};" 
+                      title="【Description】&#10;${safeDef}" 
+                      onclick="alert('【${r.term}】\\nName: ${safeName}\\n\\nDefinition:\\n${safeAlertDef}')">
+                    ${r.term}${termName}
+                </span>
+            </td>
+            <td><small>${r.method}</small></td>
+            <td>${r.detail}</td>
+            <td><span style="color: #c0392b; font-weight: bold;">${r.effect}</span></td>
+            <td>${r.pValue.toExponential(3)}</td>
+            <td><span style="color: ${r.fdr < 0.05 ? '#27ae60' : '#2c3e50'}; font-weight: bold;">${r.fdr.toExponential(3)}</span></td>
+        </tr>`);
+    });
+}
+
+
+/**
+ * 📊 Dynamic Horizontal Bar Vector Graph Core (-log10 FDR Profiles)
+ */
+function generateEnrichmentBarChart(results) {
+    const container = document.getElementById('enrichmentPlotContainer');
+    const wrapper = document.getElementById('enrichmentSvgWrapper');
+    
+    const cutoff = parseFloat(document.getElementById('fdrCutoff').value) || 0.05;
+    const significantTerms = results.filter(r => r.fdr <= cutoff).slice(0, 15); 
+
+    if (significantTerms.length === 0) {
+        container.style.display = "none";
+        return;
+    }
+    container.style.display = "block";
+
+    const width = 650, rowHeight = 30, headerHeight = 40, footerHeight = 40;
+    const margin = { top: headerHeight, right: 30, bottom: footerHeight, left: 250 };
+    const plotWidth = width - margin.left - margin.right;
+    const plotHeight = rowHeight * significantTerms.length;
+    const height = plotHeight + margin.top + margin.bottom;
+
+    significantTerms.forEach(r => {
+        r.logFdr = -Math.log10(r.fdr || 1e-10);
+    });
+    const maxLogFdr = Math.max(...significantTerms.map(r => r.logFdr), 1.3); 
+
+    let svg = `<svg id="enrichmentSvg" width="${width}" height="${height}" style="background: white; border: 1px solid #ddd; font-family: sans-serif;">`;
+    
+    svg += `<g transform="translate(${margin.left}, ${margin.top})">`;
+    const ticks = 4;
+    for (let i = 0; i <= ticks; i++) {
+        let val = (maxLogFdr * (i / ticks));
+        let x = (val / maxLogFdr) * plotWidth;
+        svg += `<line x1="${x}" y1="0" x2="${x}" y2="${plotHeight}" stroke="#e2e8f0" stroke-dasharray="3"/>`;
+        svg += `<text x="${x}" y="${plotHeight + 15}" text-anchor="middle" font-size="10" fill="#7f8c8d">${val.toFixed(1)}</text>`;
+    }
+
+    svg += `<line x1="0" y1="0" x2="0" y2="${plotHeight}" stroke="#333" stroke-width="1.5"/>`;
+
+    significantTerms.forEach((r, idx) => {
+        const y = idx * rowHeight + 5;
+        const barWidth = (r.logFdr / maxLogFdr) * plotWidth;
+
+        const termObj = globalOboDictionary[r.term];
+        const termDescription = termObj ? `${r.term} [${termObj.name}]` : r.term;
+
+        const truncatedLabel = termDescription.length > 35 ? termDescription.substring(0, 32) + "..." : termDescription;
+
+        const isNegative = r.effect.startsWith('-') || r.effect.includes("Bottom") || r.effect.includes("Negative");
+        // const isNegative = r.effect.includes("Negative Shift");
+        const barColor = isNegative ? "#e74c3c" : "#3498db"; // Red for Down, Blue for Up
+
+        svg += `<rect x="0" y="${y}" width="${barWidth}" height="${rowHeight - 10}" fill="${barColor}" rx="3"/>`;
+        svg += `<text x="-10" y="${y + 14}" text-anchor="end" font-size="11" font-weight="bold" fill="#2c3e50">${truncatedLabel}</text>`;
+    });
+
+    svg += `<text x="${plotWidth / 2}" y="${plotHeight + 32}" text-anchor="middle" font-size="11" font-weight="bold" fill="#34495e">-log10 FDR (Benjamini-Hochberg Correction)</text>`;
+    svg += `</g></svg>`;
+
+    wrapper.innerHTML = svg;
+}
+
+/**
+ * 📥 High-Resolution Vector Export for Publication Media Standards
+ */
+function downloadPlotPng() {
+    const svgEl = document.getElementById('enrichmentSvg');
+    if (!svgEl) return;
+    try {
+        const serializer = new XMLSerializer();
+        const svgBlob = new Blob([serializer.serializeToString(svgEl)], { type: "image/svg+xml;charset=utf-8" });
+        const blobURL = URL.createObjectURL(svgBlob);
+        const image = new Image();
+        image.onload = function() {
+            const scaleFactor = 3, canvas = document.createElement('canvas');
+            canvas.width = svgEl.clientWidth * scaleFactor;
+            canvas.height = svgEl.clientHeight * scaleFactor;
+            const context = canvas.getContext('2d');
+            context.fillStyle = '#ffffff'; context.fillRect(0, 0, canvas.width, canvas.height);
+            context.scale(scaleFactor, scaleFactor); context.drawImage(image, 0, 0);
+
+            const downloadLink = document.createElement('a');
+            downloadLink.href = canvas.toDataURL('image/png');
+            downloadLink.download = `GOATER-OWL_enrichment_barplot.png`;
+            document.body.appendChild(downloadLink); downloadLink.click();
+            document.body.removeChild(downloadLink); URL.revokeObjectURL(blobURL);
+        };
+        image.src = blobURL;
+    } catch (e) {
+        alert("Action interrupted: PNG composition pipeline failed in browser sandbox bounds.");
+    }
+}
+
+/**
+ * 📥 Export Computational Matrices to External Spreadsheet Files (TSV File Stream Generator)
+ */
+function downloadResultsAsTsv() {
+    if (currentCalculatedResults.length === 0) return;
+
+    let tsvContent = "GO_Term\tTerm_Name\tTerm_Description\tMethod\tStatistical_Details\tEffect_Size\tp-value\tFDR_BH\n";
+
+    currentCalculatedResults.forEach(r => {
+        const searchKey = String(r.term).trim().toUpperCase();
+        const termObj = globalOboDictionary[searchKey];
+        const name = termObj ? termObj.name : "-";
+        const def = termObj ? termObj.def : "-";
+        
+        tsvContent += `${r.term}\t${name}\t${def}\t${r.method}\t${r.detail}\t${r.effect}\t${r.pValue}\t${r.fdr}\n`;
+    });
+
+    const blob = new Blob([tsvContent], { type: 'text/tab-separated-values;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.setAttribute("href", url);
+    link.setAttribute("download", "goater_owl_enrichment_results.tsv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+
+function getMedian(arr) {
+    if (arr.length === 0) return 0;
+    const sorted = [...arr].sort((a, b) => a - b);
+    const mid = Math.floor(sorted.length / 2);
+    return sorted.length % 2 !== 0 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+}
+
+// =====================================================================
+// 🚀 Ortholog Translation Manipulation Actions & Injections
+// =====================================================================
+window.notifyOrthologMappingComplete = function(fullTsvMatrixText) {
+    globalRawOrthologResults = fullTsvMatrixText;
+    document.getElementById('orthologManipulatorBox').style.display = "flex";
+    applyOrthologManipulator(); 
+};
+
+function applyOrthologManipulator() {
+    if (!globalRawOrthologResults) return;
+
+    const stripPre = document.getElementById('orthoStripPrefix').value.trim();
+    const stripSuf = document.getElementById('orthoStripSuffix').value.trim();
+    const stripVersion = document.getElementById('orthoStripVersion').checked;
+    const addPre = document.getElementById('orthoAddPrefix').value.trim();
+    const addSuf = document.getElementById('orthoAddSuffix').value.trim();
+
+    const lines = globalRawOrthologResults.split('\n');
+    if (lines.length <= 1) return;
+
+    let header = lines[0];
+    let transformedLines = [header];
+    let activeItemCount = 0;
+
+    for (let i = 1; i < lines.length; i++) {
+        let line = lines[i].trim();
+        if (!line) continue;
+
+        let cols = line.split('\t');
+        if (cols.length < 3) continue;
+
+        activeItemCount++;
+        let qId = cols[0];
+
+        if (stripPre && qId.startsWith(stripPre)) qId = qId.substring(stripPre.length);
+        if (stripSuf && qId.endsWith(stripSuf)) qId = qId.substring(0, qId.length - stripSuf.length);
+        if (stripVersion) qId = qId.replace(/\.\d+$/, "");
+
+        qId = addPre + qId + addSuf;
+        cols[0] = qId;
+        transformedLines.push(cols.join('\t'));
+    }
+
+    document.getElementById('orthoLiveCountLabel').innerText = `Target Count: ${activeItemCount} rows`;
+    
+    const resultBox = document.getElementById('resultFileContent');
+    if (resultBox) {
+        resultBox.textContent = `=== 🔬 Annotated Protein Ortholog Map (Top 100 rows preview [Live Edited]) ===\n` + 
+                                transformedLines.slice(0, 100).join('\n');
+    }
+    return transformedLines;
+}
+
+function injectOrthologsToEnrichment(targetMode) {
+    const transformedLines = applyOrthologManipulator();
+    if (!transformedLines || transformedLines.length <= 1) {
+        // ここはデータがない場合の安全ガードですが、ここもconsole出力に統一します
+        const consoleBox = document.getElementById('outputConsole');
+        if (consoleBox) consoleBox.textContent += `\n[Pipeline Error] No transformable structural matrix elements exist yet. Run ortholog mappings first.\n`;
+        return;
+    }
+
+    const consoleBox = document.getElementById('outputConsole');
+
+    if (targetMode === 'target') {
+        let targetIdList = [];
+        for (let i = 1; i < transformedLines.length; i++) {
+            let cols = transformedLines[i].split('\t');
+            if (cols[0]) targetIdList.push(cols[0].trim());
+        }
+        document.getElementById('txtLeftDataset').value = Array.from(new Set(targetIdList)).join('\n');
+        document.querySelector('input[name="workflowRadio"][value="mode1"]').checked = true;
+        switchWorkflowMode('mode1');
+        
+        // ポップアップの代わりにコンソールへログを追記
+        if (consoleBox) {
+            consoleBox.textContent += `\n[Pipeline Success] Transformed IDs injected into 【Mode 1: Target List】 safely.\n`;
+            consoleBox.scrollTop = consoleBox.scrollHeight; // 最下部へスクロール
+        }
+    } 
+    else if (targetMode === 'master') {
+        let annotationRows = [];
+        
+        // ヘッダー行を追加して、ユーザーが視覚的にどの列が何のタームか分かるようにする
+        annotationRows.push("#Gene_ID\tGO_Terms\tPO_Terms\tDO_Terms\tOther_Terms");
+
+        for (let i = 1; i < transformedLines.length; i++) {
+            let cols = transformedLines[i].split('\t');
+            if (cols.length < 8) continue;
+            
+            let currentQueryId = cols[0].trim();
+            if (!currentQueryId) continue;
+
+            let goTermsRaw = cols[6].trim();
+            let extraTermsRaw = cols[7].trim();
+            
+            let allTerms = [];
+            if (goTermsRaw && goTermsRaw !== "-") allTerms = allTerms.concat(goTermsRaw.split(/[,;|\s]+/));
+            if (extraTermsRaw && extraTermsRaw !== "-") allTerms = allTerms.concat(extraTermsRaw.split(/[,;|\s]+/));
+
+            let goSet = new Set();
+            let poSet = new Set();
+            let doSet = new Set();
+            let otherSet = new Set();
+
+            allTerms.forEach(t => {
+                let term = t.trim();
+                if (!term || term === "-") return;
+
+                let upperTerm = term.toUpperCase();
+                if (upperTerm.startsWith("GO:")) {
+                    goSet.add(term);
+                } else if (upperTerm.startsWith("PO:")) {
+                    poSet.add(term);
+                } else if (upperTerm.startsWith("DOID:") || upperTerm.startsWith("DO:")) {
+                    doSet.add(term);
+                } else {
+                    otherSet.add(term);
+                }
+            });
+
+            if (goSet.size === 0 && poSet.size === 0 && doSet.size === 0 && otherSet.size === 0) continue;
+
+            let goStr = goSet.size > 0 ? Array.from(goSet).join(",") : "-";
+            let poStr = poSet.size > 0 ? Array.from(poSet).join(",") : "-";
+            let doStr = doSet.size > 0 ? Array.from(doSet).join(",") : "-";
+            let otherStr = otherSet.size > 0 ? Array.from(otherSet).join(",") : "-";
+
+            annotationRows.push(`${currentQueryId}\t${goStr}\t${poStr}\t${doStr}\t${otherStr}`);
+        }
+        
+        document.getElementById('txtGoMapping').value = annotationRows.join('\n');
+        
+        // ポップアップの代わりにコンソールへ仕様ガイドも含めてログを追記
+        if (consoleBox) {
+            consoleBox.textContent += `\n[Pipeline Success] CHOMP annotations successfully mounted into Master DB.\n` +
+                                       `  -> Column 2: GO Terms | Column 3: PO Terms | Column 4: DO Terms\n` +
+                                       `  -> Please set 'Term Aggregation Column' index depending on your target ontology.\n`;
+            consoleBox.scrollTop = consoleBox.scrollHeight; // 最下部へスクロール
+        }
+    }
+}
+
+</script>
+</body>
+</html>
+

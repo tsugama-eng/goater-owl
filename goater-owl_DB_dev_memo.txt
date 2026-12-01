@@ -1,0 +1,71 @@
+##### To prepare the index and ontology term data #####
+
+cd sequences_GO_PO_DO
+
+#For plants, GO, PO and TO terms were downloaded from the Zenodo repository https://doi.org/10.5281/zenodo.18637006
+#Descriptions of PO terms were downloaded from https://github.com/Planteome/plant-ontology/blob/master/po-release-%2321-Oct-2015/plant-ontology-21.obo
+
+#To download plant GO and PO data
+aria2c https://zenodo.org/records/18637006/files/GO_Annotations_V6.zip?download=1
+aria2c https://zenodo.org/records/18637006/files/PO_Annotations_V6.zip?download=1
+
+#To download human and mouse GO and DO data from Synteny Browser
+aria2c http://www.informatics.jax.org/downloads/SyntenyBrowser/Mouse_GeneAssociation_GO_Synteny.gaf
+aria2c http://www.informatics.jax.org/downloads/SyntenyBrowser/Mouse_GeneAssociation_DO_Synteny.gaf
+aria2c http://www.informatics.jax.org/downloads/SyntenyBrowser/Human_GeneAssociation_DO_Synteny.gaf
+aria2c http://www.informatics.jax.org/downloads/SyntenyBrowser/Human_GeneAssociation_GO_Synteny.gaf
+
+#To download yeast and E. coli GO data from GO Consorthium
+aria2c http://current.geneontology.org/annotations/gaf/YEAST-uniprot.gaf.gz
+aria2c http://current.geneontology.org/annotations/gaf/ECOLI-uniprot.gaf.gz
+gunzip *.gz
+
+#To download descriptions of ontology terms
+https://github.com/Planteome/plant-ontology/blob/master/po-release-%2321-Oct-2015/plant-ontology-21.obo #For PO, manually downloaded
+aria2c https://raw.githubusercontent.com/DiseaseOntology/HumanDiseaseOntology/master/src/ontology/HumanDO.obo #For DO from Synteny Browser
+aria2c http://current.geneontology.org/ontology/go-basic.obo #For GO from Synteny Browser
+
+#To download Uniprot ID mapping files for human data
+aria2c https://ftp.uniprot.org/pub/databases/uniprot/current_release/knowledgebase/idmapping/by_organism/HUMAN_9606_idmapping.dat.gz #For humans
+aria2c https://ftp.uniprot.org/pub/databases/uniprot/current_release/knowledgebase/idmapping/by_organism/MOUSE_10090_idmapping.dat.gz #For mouse
+gunzip *.gz
+
+#To download sequence data
+aria2c https://ftp.uniprot.org/pub/databases/uniprot/current_release/knowledgebase/reference_proteomes/Eukaryota/UP000000589/UP000000589_10090.fasta.gz #For mouse
+aria2c https://ftp.uniprot.org/pub/databases/uniprot/current_release/knowledgebase/reference_proteomes/Eukaryota/UP000005640/UP000005640_9606.fasta.gz #For humans
+aria2c https://ftp.uniprot.org/pub/databases/uniprot/current_release/knowledgebase/reference_proteomes/Bacteria/UP000000625/UP000000625_83333.fasta.gz #For E. coli
+aria2c https://ftp.uniprot.org/pub/databases/uniprot/current_release/knowledgebase/reference_proteomes/Eukaryota/UP000002311/UP000002311_559292.fasta.gz #For yeast
+aria2c https://www.arabidopsis.org/api/download-files/download?filePath=Sequences/TAIR12_blastsets/TAIR12_pep_20260922_representative_gene_model.gz #For Arabidopsis
+aria2c https://rapdb.dna.naro.go.jp/download/archive/irgsp1/IRGSP-1.0_protein_2026-02-05.fasta.gz #For rice
+gunzip *.gz
+
+#Integrating the ontology term files
+python3 integrate_files.py
+
+#Generating index files
+for i in arabidopsis rice human mouse yeast ecoli; do
+  perl -aF"\t" -ne 'if($F[3] =~ /\w/ || ($F[4] && $F[4]=~/\w/)){print ">$F[1]\n$F[2]\n";}' ${i}_integrated.tsv > ${i}_w_terms.fa
+done
+
+for i in arabidopsis rice human mouse yeast ecoli; do
+  outindex=`echo ${i}_w_terms.fa|perl -pe 's/\.fa$/.chk/'`
+  ../../cho-mvc/chomvc -P -k9 -w3 -E $outindex ${i}_w_terms.fa
+done
+
+##########
+
+##### To prepare the index and ontology term data #####
+
+cd expression_DEG
+
+# DEG data from Qazi et al. 2025 BBB were manually downloaded from https://figshare.com/ndownloader/files/44872561 and saved as "Qazi_et al_2025_BBB_DEGs_w_expression_values.zip"
+
+unzip Qazi_et_al_2025_BBB_DEGs_w_expression_values.zip
+
+# After obtaining Pg_protein_seqs_rice_annotated_orthologs_matrix.tsv as the output TSV file from CHOMP with rice data as the reference
+perl -pe 's/_protein//;' Pg_protein_seqs_rice_annotated_orthologs_matrix.tsv > Pg_protein_seqs_rice_annotated_orthologs.mod.tsv
+
+# RNA-seq read count data from Kambara et al. 2024 Data Brief were manually downloaded from https://figshare.com/ndownloader/files/43821156 and saved as "Kambara_et_al_2024_Data_Brief_count_matrix_Pg.tsv"
+# "gene\t" was added to the very start of this file to make the header column number consistent with the column number of read counts
+# Differential expression was analyzed using the DESeq2 () engine on DEAR-OWL (Kambara et al. 2026, https://webpark2116.sakura.ne.jp/deseq2/)
+
