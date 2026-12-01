@@ -6,6 +6,9 @@
 ![Ontology](https://img.shields.io/badge/Ontology-GO%20%7C%20PO%20%7C%20DO-orange)
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue)
 
+🌐 **Live Web App (Full Version with All 6 Model Species):**  
+👉 **[https://webpark2116.sakura.ne.jp/goater-owl/](https://webpark2116.sakura.ne.jp/goater-owl/)**
+
 **GOATER-OWL** is a browser-based, serverless functional enrichment analysis and protein ortholog annotation workbench powered by WebAssembly. It integrates multi-mode statistical enrichment testing (**GO**, **PO**, **DO**, and custom terms) with **CHOMP** (*Character-level Hash Orchestration for Mapping Protein*)—a C++17/Wasm k-mer protein mapper—enabling researchers to annotate sequences and run downstream enrichment analyses 100% client-side without uploading sensitive data to external servers.
 
 ---
