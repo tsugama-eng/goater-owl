@@ -353,9 +353,19 @@ function setupDownloadButton(btnId, content, defaultName) {
     btn.style.background = "#28a745"; 
     btn.style.color = "#ffffff";
     btn.onclick = function() {
-        const blob = (content instanceof Uint8Array) 
-            ? new Blob([content], { type: 'application/octet-stream' })
-            : new Blob([content], { type: 'text/tab-separated-values;charset=utf-8;' });
+        let exportContent = content;
+
+        // 💡 downloadTpmBtn の場合、HTML側のPrefix/Suffix編集結果をリアルタイムで反映させる
+        if (btnId === 'downloadTpmBtn' && typeof window.applyOrthologManipulator === 'function') {
+            const transformedLines = window.applyOrthologManipulator();
+            if (transformedLines && transformedLines.length > 0) {
+                exportContent = transformedLines.join("\n") + "\n";
+            }
+        }
+
+        const blob = (exportContent instanceof Uint8Array) 
+            ? new Blob([exportContent], { type: 'application/octet-stream' })
+            : new Blob([exportContent], { type: 'text/tab-separated-values;charset=utf-8;' });
             
         const link = document.createElement("a");
         link.href = URL.createObjectURL(blob);
@@ -366,3 +376,4 @@ function setupDownloadButton(btnId, content, defaultName) {
         printConsole(`💾 File physically saved to disk: ${defaultName}`);
     };
 }
+
